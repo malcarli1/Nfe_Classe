@@ -12,7 +12,7 @@
  *          : Jair Barreto                                                   *
  *          : Franklin Brasil                                                *
  * DATA     : 10.06.2025                                                     *
- * ULT. ALT.: 21.10.2026                                                     *
+ * ULT. ALT.: 11.12.2026                                                     *
  *****************************************************************************/
 #include <hbclass.ch>
 #pragma -w0
@@ -89,7 +89,7 @@ CLASS Malc_GeraXml
    VAR cTpImp                  AS Character INIT [1]                              // Tipo de Impressão    1 - Retrato / 2 - Paisagem
    VAR cTpEmis                 AS Character INIT [1]                              // Tipo de Emissão      1 - Normal  / 2 - Contingência FS-IA / 3 - (DESATIVADO) / 4 - Contingência EPEC / 5 - Contingência FS-DA / 6 - Contingência SVC-AN / 7 - Contingência SVC-RS / 9 - Contingência off-line da NFC-e 
    VAR cFinnfe                 AS Character INIT [1]                              // 1 = NF-e normal; 2 = NF-e complementar; 3 = NF-e de ajuste; 4 = Devolução de mercadoria.
-   VAR cIndfinal               AS Character INIT [1]                              // Indica operação com consumidor final (0 - Não ; 1 - Consumidor Final)
+   VAR cIndfinal               AS Character INIT [1]                              // Indica operação com consumidor final (0 - não ; 1 - Consumidor Final)
    VAR cIndpres                AS Character INIT [1]                              // Indicador de Presença do comprador no estabelecimento comercial no momento da operação. Opções na Tag fCria_Ide()
    VAR cIndintermed            AS Character INIT [0]
    VAR cIndop                  AS Character INIT []                               // 6 digitos
@@ -195,8 +195,8 @@ CLASS Malc_GeraXml
    VAR nVdesc                  AS Num       INIT 0                                                                    
    VAR nVoutro                 AS Num       INIT 0
    VAR cIndtot                 AS Character INIT [1]                                                  
-   VAR vUnComLiq               AS Num       INIT 0                                // Valor unitário de comercialização do produto ou serviço, sem a inclusão de tributos. // Nota Técnica 2026.008 - Versão 1.00
-   VAR vProdLiq                AS Num       INIT 0                                // Valor líquido do produto ou serviço, sem a inclusão de tributos.                     // Nota Técnica 2026.008 - Versão 1.00  
+   VAR vUnComLiq               AS Num       INIT 0                                // Valor unitário de comercialização do produto ou serviço, sem a ienclusão de tributos. // Nota Técnica 2026.008 - Versão 1.00
+   VAR vProdLiq                AS Num       INIT 0                                // Valor líquido do produto ou serviço, sem a ienclusão de tributos.                     // Nota Técnica 2026.008 - Versão 1.00  
    VAR cInfadprod              AS Character INIT []                               // Grupo V
    VAR cXped                   AS Character INIT []                               // Grupo I05
    VAR nNitemped               AS Int       INIT 0                                // Grupo I05
@@ -220,7 +220,7 @@ CLASS Malc_GeraXml
    VAR nNadicao                AS Int       INIT 0                                // Número da Adição 
    VAR nNseqadic               AS Int       INIT 0                                // Número sequencial do ítem dentro da Adição
    VAR cCfabricante            AS Character INIT []                               // Código do fabricante estrangeiro, usado nos sistemas internos de informação do emitente da NF-e 
-   VAR nVdescdi                AS Num       INIT 0                                // Valor do desconto do item da DI ? Adição
+   VAR nVdescdi                AS Num       INIT 0                                // Valor do desconto do item da DI – Adição
    VAR cNdraw                  AS Character INIT []                               // Número do ato concessório de Drawback (O número do Ato Concessório de Suspensão deve ser preenchido com 11 dígitos (AAAANNNNNND)
    VAR nNre                    AS Int       INIT 0                                // Número do Registro de Exportação
    VAR cChnfe                  AS Character INIT []                               // Chave de Acesso da NF-e recebida para exportação NF-e recebida com fim específico de exportação. No caso de operação com CFOP 3.503, informar a chave de acesso da NF-e que efetivou a exportação 
@@ -374,7 +374,7 @@ CLASS Malc_GeraXml
    VAR nVtottrib               AS Num       INIT 0                                // Grupo M
    VAR nVtottribt              AS Num       INIT 0                                // Grupo Totais
    VAR lVtottrib               AS Logical   INIT .T.                              // Variável para permitir ou não informar os valores dos tributos na informação adicional dos itens 
-   VAR vProdLiqTot             AS Num       INIT 0                                // Soma dos valores líquidos dos produtos ou serviços, sem a inclusão de tributos.  // Nota Técnica 2026.008 - Versão 1.00  
+   VAR vProdLiqTot             AS Num       INIT 0                                // Soma dos valores líquidos dos produtos ou serviços, sem a ienclusão de tributos.  // Nota Técnica 2026.008 - Versão 1.00  
    VAR vProdLiqTot_t           AS Num       INIT 0                                // Nota Técnica 2026.008 - Versão 1.00  
 
    // Tag Grupo NB. ICMS Previsto no Pagamento Antecipado                         // Grupo utilizado exclusivamente em cenários específicos de pagamento antecipado para auxiliar na correta tributação do IBS e da CBS: - tpNFDebito = 06-Pagamento antecipado; - tpOperGov = 4-Recebimento do pagamento com fornecimento posterior.  
@@ -461,7 +461,7 @@ CLASS Malc_GeraXml
                                                                                   // 4 - Adquirente. Art. 168. Alíquota fixa por produto,
                                                                                   // 5 - Adquirente. UTILIZADO SOMENTE NA VENDA, É O ÚNICO CASO.  Art. 171. Fase de transição e após da transição,
                                                                                   // 6 - Adquirente. Art. 168.  cCredPres 1,
-                                                                                  // 7 - Fornecedor: Única situação: Regime automotivo - projetos incentivados, observado o art. 312 da Lei Complementar nº 214, de 2025.  cCredPress 5",
+                                                                                  // 7 - Fornecedor: única situação: Regime automotivo - projetos incentivados, observado o art. 312 da Lei Complementar nº 214, de 2025.  cCredPress 5",
 
    // TAG is - Reforma tributária
    VAR cClasstribis            AS Character INIT [] 
@@ -647,7 +647,10 @@ CLASS Malc_GeraXml
    VAR aAbiPagIncorpLote       AS Array     INIT {}          // detPagIncorpLote (0-99)
    VAR aAbiObsCont             AS Array     INIT {}          // 0-10
    VAR aAbiObsFisco            AS Array     INIT {}          // 0-10
-   VAR cAbiUrlChave            AS Character INIT 'https://www.nfeabi.fazenda.pr.gov.br/nfeabi/consulta'
+   VAR cAbiUrlChaveHom         AS Character INIT 'https://www.fazenda.pr.gov.br/nfeabi'   // tpAmb=2 - 'Consulta por Chave de Acesso' do Portal NFeABI (ZX03-10)
+   VAR cAbiUrlChaveProd        AS Character INIT 'https://www.fazenda.pr.gov.br/nfeabi'   // tpAmb=1 - idem (o QRCode e este endereco + /qrcode)
+   VAR cAbiUrlChave            AS Character INIT ''                                                                // opcional: se preenchido, forca o endereco (qualquer ambiente)
+   VAR lAbiNomesNT2026 AS Logical INIT .F.     // .T. quando o servidor aceitar nIPTU/indINCRA/nINCRA
 
    METHOD New()                CONSTRUCTOR
    METHOD fCria_Xml()          
@@ -784,7 +787,7 @@ METHOD fCria_Ide()
    ::cXml+= "<ide>"                                                                                                              // Início da TAG (ide)
           ::cXml+= ::XmlTag( "cUF"    , Left(::cUf, 2))                                                                          // UF do Emitente no caso SP = 35
           ::cXml+= ::XmlTag( "cNF"    , Padl(Alltrim(::cNrdoc), 8, [0]))                                                         // Controle da Nota ou número do pedido
-          ::cXml+= ::XmlTag( "natOp"  , Left(::cNatop, 60))                                                     // Natureza da Operação
+          ::cXml+= ::XmlTag( "natOp"  , Left(::cNatop, 60))                                                     // Natureza da operação
           ::cXml+= ::XmlTag( "mod"    , Iif(!(::cModelo $ [55_65]), [55], Left(::cModelo, 2)))                                   // Modelo do Documento 55 - Nfe ou 65 Nfce
           ::cXml+= ::XmlTag( "serie"  , Iif(Empty(::cSerie), [1], Left(::cSerie, 3)))                                            // Série 
           ::cXml+= ::XmlTag( "nNF"    , Left(::cNf, 9))                                                                          // Número da Nota Fiscal
@@ -792,7 +795,7 @@ METHOD fCria_Ide()
 
           If !Empty(::dDataS)
              If ::cModelo # [65]
-                ::cXml+= ::XmlTag( "dhSaiEnt" , ::DateTimeXml(::dDataS, ::cTimeS))                                                // Data da Saída da mercadoria
+                ::cXml+= ::XmlTag( "dhSaiEnt" , ::DateTimeXml(::dDataS, ::cTimeS))                                                // Data da saída da mercadoria
              EndIf 
           EndIf  
 
@@ -800,12 +803,12 @@ METHOD fCria_Ide()
              ::cXml+= ::XmlTag( 'dPrevEntrega', Dtos(::dDPrevEntrega)) // YYYY-MM-DD via XmlTag
           EndIf
  
-          ::cXml+= ::XmlTag( "tpNF"     , Iif(!(::cTpNf $ [0_1]), [0], Left(::cTpNf, 1)))                                        // Tipo de Emissão da NF  0 - Entrada, 1 - Saída, 2 - Saída-Devolução, 3 - Saída-Garantia
+          ::cXml+= ::XmlTag( "tpNF"     , Iif(!(::cTpNf $ [0_1]), [0], Left(::cTpNf, 1)))                                        // Tipo de Emissão da NF  0 - Entrada, 1 - saída, 2 - saída-Devolução, 3 - saída-Garantia
           ::cXml+= ::XmlTag( "idDest"   , Iif(!(::cIdest $ [1_2_3]), [1], Left(::cIdest, 1)))                                    // Identificador de Local de destino da operação (1 - Interna, 2 - Interestadual, 3 - Exterior)
           ::cXml+= ::XmlTag( "cMunFG"   , Left(::cMunfg, 7))                                                                     // IBGE do Emitente
 
           If ::cIndpres == [5]                                                                                                   
-             ::cXml+= ::XmlTag( "cMunFGIBS", Left(::cMunfg, 7))                                                                  // Informar o município de ocorrência do fato gerador do fato gerador do IBS / CBS. Campo preenchido somente quando ?indPres = 5 (Operação presencial, fora do estabelecimento)?, e não tiver endereço do destinatário (Grupo: E05) ou Local de entrega (Grupo: G01).
+             ::cXml+= ::XmlTag( "cMunFGIBS", Left(::cMunfg, 7))                                                                  // Informar o município de ocorrência do fato gerador do fato gerador do IBS / CBS. Campo preenchido somente quando “indPres = 5 (operação presencial, fora do estabelecimento)”, e não tiver endereço do destinatário (Grupo: E05) ou Local de entrega (Grupo: G01).
           EndIf 
 
           If ::cModelo == [65]
@@ -825,26 +828,26 @@ METHOD fCria_Ide()
           EndIf 
 
           If ::cFinnfe == [6]                                                                                                    // Nota de Débito
-             ::cXml+= ::XmlTag( "tpNFDebito"  , Iif(!(::cTpNfdebito $ [01_02_03_04_05_06_07_08]), [01], Left(::cTpNfdebito, 2)))    // 01=Transferência de créditos para Cooperativas; 02=Anulação de Crédito por Saídas Imunes/Isentas; 03=Débitos de notas fiscais não processadas na apuração; 04=Multa e juros; 05=Transferência de crédito de sucessão; 06=Pagamento antecipado; 07=Perda em estoque                                                      
+             ::cXml+= ::XmlTag( "tpNFDebito"  , Iif(!(::cTpNfdebito $ [01_02_03_04_05_06_07_08]), [01], Left(::cTpNfdebito, 2)))    // 01=Transferência de créditos para Cooperativas; 02=Anulação de Crédito por saídas Imunes/Isentas; 03=Débitos de notas fiscais não processadas na apuração; 04=Multa e juros; 05=Transferência de crédito de sucessão; 06=Pagamento antecipado; 07=Perda em estoque                                                      
           Elseif ::cFinnfe == [5]                                                                                                // Nota de Crédito
              ::cXml+= ::XmlTag( "tpNFCredito" , Iif(!(::cTpNfcredito $ [01_02_03_04_05_06]), [01]     , Left(::cTpNfcredito, 2)))   // 01 = Multa e juros; 02 = Apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM (art. 450, § 1º, LC 214/25); 03 = Retorno 
           EndIf 
 
           If ::cAmbiente == [2] .and. ::cModelo == [65]
-             ::cXml+= ::XmlTag( "indFinal" , [1])                                                                                // Indica operação com consumidor final (0 - Não ; 1 - Consumidor Final)
+             ::cXml+= ::XmlTag( "indFinal" , [1])                                                                                // Indica operação com consumidor final (0 - não ; 1 - Consumidor Final)
           Else
-             ::cXml+= ::XmlTag( "indFinal" , Iif(!(::cIndfinal $ [0_1]), [0], Left(::cIndfinal, 1)))                             // Indica operação com consumidor final (0 - Não ; 1 - Consumidor Final)
+             ::cXml+= ::XmlTag( "indFinal" , Iif(!(::cIndfinal $ [0_1]), [0], Left(::cIndfinal, 1)))                             // Indica operação com consumidor final (0 - não ; 1 - Consumidor Final)
           EndIf 
 
           ::cXml+= ::XmlTag( "indPres"  , Iif(!(::cIndpres $ [0_1_2_3_4_5_9]), [0], Left(::cIndpres, 1)))                        // Indicador de Presença do comprador no estabelecimento comercial no momento da operação.
-                                                                                                                                 // 1 - Operação presencial;
-                                                                                                                                 // 2 - Não presencial, internet;
-                                                                                                                                 // 3 - Não presencial, tele-atendimento;
+                                                                                                                                 // 1 - operação presencial;
+                                                                                                                                 // 2 - não presencial, internet;
+                                                                                                                                 // 3 - não presencial, tele-atendimento;
                                                                                                                                  // 4 - NFC-e entrega em domicílio;
-                                                                                                                                 // 5 - Operação presencial, fora do estabelecimento; (incluído NT2016.002)
-                                                                                                                                 // 9 - Não presencial, outros.
-          If !(::cIndpres $ [0_1_5])                                                                                             // Se Informado indicativo de presença, tag: indPres, DIFERENTE de 2, 3, 4 ou 9 ? Proibido o preenchimento do campo Indicativo do Intermediador (tag: indIntermed)
-             ::cXml+= ::XmlTag( "indIntermed" , Iif(!(::cIndintermed $ [0_1]), [0], Left(::cIndintermed, 1)))                    // Indicador de intermediador/marketplace, 0 - Operação sem intermediador (em site ou plataforma própria), 1 - Operação em site ou plataforma de terceiros (intermediadores/marketplace)
+                                                                                                                                 // 5 - operação presencial, fora do estabelecimento; (incluído NT2016.002)
+                                                                                                                                 // 9 - não presencial, outros.
+          If !(::cIndpres $ [0_1_5])                                                                                             // Se Informado indicativo de presença, tag: indPres, DIFERENTE de 2, 3, 4 ou 9 – Proibido o preenchimento do campo Indicativo do Intermediador (tag: indIntermed)
+             ::cXml+= ::XmlTag( "indIntermed" , Iif(!(::cIndintermed $ [0_1]), [0], Left(::cIndintermed, 1)))                    // Indicador de intermediador/marketplace, 0 - operação sem intermediador (em site ou plataforma própria), 1 - operação em site ou plataforma de terceiros (intermediadores/marketplace)
           EndIf 
 
           If !Empty(::cIndop)
@@ -975,11 +978,11 @@ METHOD fCria_Emitente()
           
           ::cXml+= ::XmlTag( "IE" , Left(::SoNumero(::cIee), 14))                                                                // Inscrição Estadual do Emitente
 
-          If !Empty(::cIme)                                                                                                      // Não obrigatório
+          If !Empty(::cIme)                                                                                                      // não obrigatório
              ::cXml+= ::XmlTag( "IM" , Left(::SoNumero(::cIme), 15))                                                             // Inscrição Municipal do Emitente
           EndIf 
 
-          If !Empty(::cCnaee)                                                                                                    // Não obrigatório
+          If !Empty(::cCnaee)                                                                                                    // não obrigatório
              ::cXml+= ::XmlTag( "CNAE" , Left(::SoNumero(::cCnaee), 7))                                                          // CNAE do Emitente
           EndIf 
 
@@ -1286,7 +1289,7 @@ METHOD fCria_Produto()
                  ::fCria_ProdVeiculo()                                                                                           // somente 1 vez correto aqui 1-1
                  ::fCria_ProdMedicamento()                                                                                       // somente 1 vez correto aqui 1-1
 
-                 // está errado aqui feito somente para testar xml ou se tiver uma só produto de importação
+                 // está errado aqui feito somente para testar xml ou se tiver um só produto de importação
                  If Len(AllTrim(::cNdi)) > 0
                     ::fCria_ProdImporta()
                  EndIf 
@@ -1344,7 +1347,7 @@ METHOD fCria_ProdVeiculo()  // Grupo JA. Detalhamento Específico de Veículos nov
              ::cXml+= ::XmlTag( "pesoL"        , ::nPesolvei, 4)                                                                                                  // Em toneladas - 4 casas decimais                                                     
              ::cXml+= ::XmlTag( "pesoB"        , ::nPesobvei, 4)                                                                                                  // Peso Bruto Total - em tonelada - 4 casas decimais
              ::cXml+= ::XmlTag( "nSerie"       , Left(::cNserie, 9))                                                                                              // Serial (série)
-             ::cXml+= ::XmlTag( "tpComb"       , Iif(!(::cTpcomb $ [01_02_03_04_05_06_07_08_09_10_11_12_13_14_15_16_17_18]), [01], Left(::cTpcomb, 2)))           // Utilizar Tabela RENAVAM (v2.0) 01 - Álcool, 02 - Gasolina, 03 - Diesel, 04 - Gasogênio, 05 - Gás Metano, 06 - Elétrico/Fonte Interna, 07 - Elétrico/Fonte Externa, 08 - Gasolina/Gás Natural Combustível, 09 - Álcool/Gás Natural Combustível, 10 - Diesel/Gás Natural Combustível, 11 - Vide/Campo/Observação, 12 - Álcool/Gás Natural Veicular, 13 - Gasolina/Gás Natural Veicular, 14 - Diesel/Gás Natural Veicular, 15 - Gás Natural Veicular, 16 - Álcool/Gasolina, 17 - Gasolina/Álcool/Gás Natural Veicular, 18 - Gasolina/elétrico                                                    
+             ::cXml+= ::XmlTag( "tpComb"       , Iif(!(::cTpcomb $ [01_02_03_04_05_06_07_08_09_10_11_12_13_14_15_16_17_18]), [01], Left(::cTpcomb, 2)))           // Utilizar Tabela RENAVAM (v2.0) 01 - álcool, 02 - Gasolina, 03 - Diesel, 04 - Gasogênio, 05 - Gás Metano, 06 - Elétrico/Fonte Interna, 07 - Elétrico/Fonte Externa, 08 - Gasolina/Gás Natural Combustível, 09 - álcool/Gás Natural Combustível, 10 - Diesel/Gás Natural Combustível, 11 - Vide/Campo/Observação, 12 - álcool/Gás Natural Veicular, 13 - Gasolina/Gás Natural Veicular, 14 - Diesel/Gás Natural Veicular, 15 - Gás Natural Veicular, 16 - álcool/Gasolina, 17 - Gasolina/álcool/Gás Natural Veicular, 18 - Gasolina/elétrico                                                    
              ::cXml+= ::XmlTag( "nMotor"       , Left(::cNmotor, 21))                                                                                             // Número de Motor
              ::cXml+= ::XmlTag( "CMT"          , ::nCmt, 4)                                                                                                       // CMT - Capacidade Máxima de Tração - em Toneladas 4 casas decimais (v2.0)
              ::cXml+= ::XmlTag( "dist"         , Left(::cDist, 4))                                                                                                // Distância entre eixos
@@ -1357,7 +1360,7 @@ METHOD fCria_ProdVeiculo()  // Grupo JA. Detalhamento Específico de Veículos nov
              ::cXml+= ::XmlTag( "cMod"         , Left(::cCmod, 6))                                                                                                // Código Marca Modelo                                                  
              ::cXml+= ::XmlTag( "cCorDENATRAN" , Iif(!(::cCordenatran $ [01_02_03_04_05_06_07_08_09_10_11_13_14_15_16]), [01], Left(::cCorDENATRAN, 2)))          // Segundo   AS regras de pré-cadastro do DENATRAN (v2.0) 01=AMARELO, 02=AZUL, 03=BEGE,04=BRANCA, 05=CINZA, 06=-DOURADA,07=GRENÁ, 08=LARANJA, 09=MARROM,10=PRATA, 11=PRETA, 12=ROSA, 13=ROXA,14=VERDE, 15=VERMELHA, 16=FANTASIA
              ::cXml+= ::XmlTag( "lota"         , Left(::cLota, 3))                                                                                                // Quantidade máxima permitida de passageiros sentados, inclusive o motorista. (v2.0)
-             ::cXml+= ::XmlTag( "tpRest"       , Iif(!(::cTprest $ [0_1_2_3_4_9]), [0], Left(::cTprest, 1)))                                                      // Restrição 0=Não há; 1=Alienação Fiduciária; 2=Arrendamento Mercantil; 3=Reserva de Domínio; 4=Penhor de Veículos; 9=Outras. (v2.0)
+             ::cXml+= ::XmlTag( "tpRest"       , Iif(!(::cTprest $ [0_1_2_3_4_9]), [0], Left(::cTprest, 1)))                                                      // Restrição 0=não há; 1=Alienação Fiduciária; 2=Arrendamento Mercantil; 3=Reserva de Domínio; 4=Penhor de Veículos; 9=Outras. (v2.0)
       ::cXml+= "</veicProd>"
    EndIf 
 Return (Nil)
@@ -1402,7 +1405,7 @@ Return (cTxtXml)
 METHOD fCria_ProdMedicamento() // Grupo K. Detalhamento Específico de Medicamento e de matérias-primas farmacêuticas
    If !Empty(::nVpmc)
       ::cXml+= "<med>"
-             ::cXml+= ::XmlTag( "cProdANVISA"       , Left(::cProdanvisa, 13))                                                   // Código de Produto da ANVISA - Utilizar o número do registro ANVISA ou preencher com o literal ?ISENTO?, no caso de medicamento isento de registro na ANVISA. (Incluído na NT2016.002. Atualizado na NT 2018.005)
+             ::cXml+= ::XmlTag( "cProdANVISA"       , Left(::cProdanvisa, 13))                                                   // Código de Produto da ANVISA - Utilizar o número do registro ANVISA ou preencher com o literal “ISENTO”, no caso de medicamento isento de registro na ANVISA. (Incluído na NT2016.002. Atualizado na NT 2018.005)
 
              If !Empty(::cXmotivoisencao)
                 ::cXml+= ::XmlTag( "xMotivoIsencao" , Left(::cXmotivoisencao, 255))                                              // Motivo da isenção da ANVISA - Obs.: Para medicamento isento de registro na ANVISA, informar o número da decisão que o isenta, como por exemplo o número da Resolução da Diretoria Colegiada da ANVISA (RDC). (Criado na NT 2018.005) 
@@ -1461,7 +1464,7 @@ METHOD fCria_ProdutoIcms()
                             ::cXml    += ::XmlTag( "vBC"     , ::nVbc)
                             ::cXml    += ::XmlTag( "pICMS"   , ::nPicms, 4)
                             ::cXml    += ::XmlTag( "vICMS"   , Iif( ::nVicms # 0, ::nVicms, ::nVicms:= Round(::nVbc * (::nPicms / 100), 2) ) )
-                            ::cXml    += ::XmlTag( "modBCST" , Iif(!(::cModbcst $ [0_1_2_3_4_5_6]), [3], Left(::cModbcst, 1)))   // Modalidade de determinação da BC do ICMS ST. 0=Preço tabelado ou máximo sugerido, 1=Lista Negativa (valor), 2=Lista Positiva (valor);3=Lista Neutra (valor), 4=Margem Valor Agregado (%), 5=Pauta (valor), 6 = Valor da Operação (NT 2019.001)
+                            ::cXml    += ::XmlTag( "modBCST" , Iif(!(::cModbcst $ [0_1_2_3_4_5_6]), [3], Left(::cModbcst, 1)))   // Modalidade de determinação da BC do ICMS ST. 0=Preço tabelado ou máximo sugerido, 1=Lista Negativa (valor), 2=Lista Positiva (valor);3=Lista Neutra (valor), 4=Margem Valor Agregado (%), 5=Pauta (valor), 6 = Valor da operação (NT 2019.001)
                             ::cXml    += ::XmlTag( "pMVAST"  , ::nPmvast, 4)
                             ::cXml    += ::XmlTag( "vBCST"   , ::nVbcst)
                             ::cXml    += ::XmlTag( "pICMSST" , ::nPicmst, 4)
@@ -1486,7 +1489,7 @@ METHOD fCria_ProdutoIcms()
                      ::cXml+= "<ICMS30>"
                             ::cXml    += ::XmlTag( "orig"     , Iif(!(::cOrig $ [0_1_2_3_4_5_6_7_8]), [0], Left(::cOrig, 1)))
                             ::cXml    += ::XmlTag( "CST"      , SubStr(::cCsticms, 2, 2))
-                            ::cXml    += ::XmlTag( "modBCST"  , Iif(!(::cModbcst $ [0_1_2_3_4_5_6]), [3], Left(::cModbcst, 1)))  // Modalidade de determinação da BC do ICMS ST. 0=Preço tabelado ou máximo sugerido, 1=Lista Negativa (valor), 2=Lista Positiva (valor);3=Lista Neutra (valor), 4=Margem Valor Agregado (%), 5=Pauta (valor), 6 = Valor da Operação (NT 2019.001)
+                            ::cXml    += ::XmlTag( "modBCST"  , Iif(!(::cModbcst $ [0_1_2_3_4_5_6]), [3], Left(::cModbcst, 1)))  // Modalidade de determinação da BC do ICMS ST. 0=Preço tabelado ou máximo sugerido, 1=Lista Negativa (valor), 2=Lista Positiva (valor);3=Lista Neutra (valor), 4=Margem Valor Agregado (%), 5=Pauta (valor), 6 = Valor da operação (NT 2019.001)
                             ::cXml    += ::XmlTag( "pMVAST"   , ::nPmvast, 4)
                             ::cXml    += ::XmlTag( "pRedBCST" , ::nPredbcst, 4)
                             ::cXml    += ::XmlTag( "vBCST"    , ::nVbct)
@@ -1692,7 +1695,7 @@ METHOD fCria_ProdutoIpi()
 
              If ::cCstipi $ [00_49_50_99]
                 ::cXml+= "<IPITrib>"                                                                                             // Grupo do CST 00, 49, 50 e 99
-                       ::cXml   += ::XmlTag( "CST"  , Iif(!(::cCstipi $ [00_49_50_99]), [00], Left(::cCstipi, 2)))               // Código da situação tributária do IPI 00=Entrada com recuperação de crédito 49=Outras entradas 50=Saída tributada 99=Outras saídas
+                       ::cXml   += ::XmlTag( "CST"  , Iif(!(::cCstipi $ [00_49_50_99]), [00], Left(::cCstipi, 2)))               // Código da situação tributária do IPI 00=Entrada com recuperação de crédito 49=Outras entradas 50=saída tributada 99=Outras saídas
                        ::cXml   += ::XmlTag( "vBC"  , ::nVbcipi)
                        ::cXml   += ::XmlTag( "pIPI" , ::nPipi, 4)
                        ::cXml   += ::XmlTag( "vIPI" , ::nVipi:= Round(::nVbcipi * (::nPipi / 100), 2))
@@ -1702,7 +1705,7 @@ METHOD fCria_ProdutoIpi()
 
              If ::cCstipint $ [01_02_03_04_51_52_53_54_55]
                 ::cXml+= "<IPINT>"
-                       ::cXml+= ::XmlTag( "CST"  , Left(::cCstipint, 2))                                                         // Código da situação tributária do IPI 01=Entrada tributada com alíquota zero 02=Entrada isenta 03=Entrada não-tributada 04=Entrada imune 05=Entrada com suspensão 51=Saída tributada com alíquota zero 52=Saída isenta 53=Saída não-tributada 54=Saída imune 55=Saída com suspensão
+                       ::cXml+= ::XmlTag( "CST"  , Left(::cCstipint, 2))                                                         // Código da situação tributária do IPI 01=Entrada tributada com alíquota zero 02=Entrada isenta 03=Entrada não-tributada 04=Entrada imune 05=Entrada com suspensão 51=saída tributada com alíquota zero 52=saída isenta 53=saída não-tributada 54=saída imune 55=saída com suspensão
                 ::cXml+= "</IPINT>"
              EndIf 
       ::cXml+= "</IPI>"   
@@ -1713,8 +1716,8 @@ Return (Nil)
 METHOD fCria_ProdutoIs()                                                                                                         // Reforma tributária
    If !Empty(::cClasstribis)
       ::cXml+= "<IS>"
-             ::cXml  += ::XmlTag( "CSTIS"        , Left(::cClasstribis, 3))                                                      // Utilizar tabela CÓDIGO DE CLASSIFICAÇÃO TRIBUTÁRIA DO IMPOSTO SELETIVO
-             ::cXml  += ::XmlTag( "cClassTribIS" , Left(::cClasstribis, 6))                                                      // Utilizar tabela CÓDIGO DE CLASSIFICAÇÃO TRIBUTÁRIA DO IMPOSTO SELETIVO
+             ::cXml  += ::XmlTag( "CSTIS"        , Left(::cClasstribis, 3))                                                      // Utilizar tabela CÓDIGO DE CLASSIFICAÇÃO Tributária DO IMPOSTO SELETIVO
+             ::cXml  += ::XmlTag( "cClassTribIS" , Left(::cClasstribis, 6))                                                      // Utilizar tabela CÓDIGO DE CLASSIFICAÇÃO Tributária DO IMPOSTO SELETIVO
              ::cXml  += ::XmlTag( "vBCIS"        , ::nVbcis)                                                                     // Valor da Base de Cálculo do Imposto Seletivo
              ::cXml  += ::XmlTag( "pIS"          , ::nPisis)                                                                     // Alíquota do Imposto Seletivo
              ::cXml  += ::XmlTag( "pISEspec"     , ::nPisespec, 4)                                                               // Alíquota específica por unidade de medida apropriada
@@ -1733,7 +1736,7 @@ METHOD fCria_ProdutoIbscbs()  // Reforma tributária
              ::cXml+= ::XmlTag( "CST"       , Left(::cCclasstrib, 3))
              ::cXml+= ::XmlTag( "cClassTrib", Left(::cCclasstrib, 6))
                        
-             If !(Left(::cCclasstrib, 3) $ [400_410_510]) //.and. ::cCrt == [3]  // CRT # 3 (Simples nacional por enquanto não tem IBS/CBS), CSTs 400/410/510 Não tem alíquota de IBS/CBS e portanto não gera a tag
+             If !(Left(::cCclasstrib, 3) $ [400_410_510]) //.and. ::cCrt == [3]  // CRT # 3 (Simples nacional por enquanto não tem IBS/CBS), CSTs 400/410/510 não tem alíquota de IBS/CBS e portanto não gera a tag
                 If Left(::cCclasstrib, 3) $ [000_200_620] .or. (Left(::cCclasstrib, 3) $ [550_800] .and. ::cModelo # [65])
                    ::cXml+= "<gIBSCBS>"
                           ::nVbcibs:= ::nVprod + ::nVServs + ::nVFrete + ::nVSeg + ::nVOutro + ::nVii - ::nVDesc - ::nVpis - ::nVCofins - ::nVicms - ::nVicmsufdest - ::nVfcp - ::nVfcpufdest - Round(::nMonoBas * ::nMonoAliq, 2) - ::nVissqn + ::nVis
@@ -2008,7 +2011,7 @@ METHOD fCria_ProdutoPisCofins()                                                 
    If Len( AllTrim( ::cCstPis ) ) > 0 .or. !Empty(::cCstPis)
              ::cXml+= "<PIS>"
                    ::cXml+= "<PISAliq>"
-                         ::cXml   += ::XmlTag( "CST"     , Iif(!(::cCstPis $ [01_02]), [01], Left(::cCstPis, 2)))                // 01=Operação Tributável (base de cálculo = valor da operação alíquota normal (cumulativo/não cumulativo));  02=Operação Tributável (base de cálculo = valor da operação (alíquota diferenciada))
+                         ::cXml   += ::XmlTag( "CST"     , Iif(!(::cCstPis $ [01_02]), [01], Left(::cCstPis, 2)))                // 01=operação Tributável (base de cálculo = valor da operação alíquota normal (cumulativo/não cumulativo));  02=operação Tributável (base de cálculo = valor da operação (alíquota diferenciada))
                          ::cXml   += ::XmlTag( "vBC"     , ::nBcPis )                   
                          ::cXml   += ::XmlTag( "pPIS"    , ::nAlPis, 4 )                 
                          ::cXml   += ::XmlTag( "vPIS"    , ::nVpis:= Round(::nBcPis * (::nAlPis / 100), 2) ) 
@@ -2027,7 +2030,7 @@ METHOD fCria_ProdutoPisCofins()                                                 
    ElseIf Len( AllTrim( ::cCstPisqtd ) ) > 0 .or. !Empty(::cCstPisqtd)
              ::cXml+= "<PIS>"
                    ::cXml+= "<PISQtde>"
-                         ::cXml   += ::XmlTag( "CST"       , Iif(!(::cCstPisqtd $ [03]), [03], Left(::cCstPisqtd, 2)))           // Operação Tributável (base de cálculo = quantidade vendida x alíquota por unidade de produto)
+                         ::cXml   += ::XmlTag( "CST"       , Iif(!(::cCstPisqtd $ [03]), [03], Left(::cCstPisqtd, 2)))           // operação Tributável (base de cálculo = quantidade vendida x alíquota por unidade de produto)
                          ::cXml   += ::XmlTag( "qBCProd"   , ::nQcom )                                                           // Quantidade do produto vendida
                          ::cXml   += ::XmlTag( "vAliqProd" , ::nAlPis, 4 )                
                          ::cXml   += ::XmlTag( "vPIS"      , ::nVpis:= Round(::nQcom * (::nAlPis / 100), 2) )
@@ -2046,7 +2049,7 @@ METHOD fCria_ProdutoPisCofins()                                                 
    ElseIf Len( AllTrim( ::cCstPisnt ) ) > 0 .or. !Empty(::cCstPisnt)
              ::cXml+= "<PIS>"
                    ::cXml+= "<PISNT>"
-                         ::cXml+= ::XmlTag( "CST"       , Iif(!(::cCstPisnt $ [04_05_06_07_08_09]), [04], Left(::cCstPisnt, 2))) // Código de Situação Tributária do PIS 04=Operação Tributável (tributação monofásica (alíquota zero)); 05=Operação Tributável (Substituição Tributária); 06=Operação Tributável (alíquota zero); 07=Operação Isenta da Contribuição; 08=Operação Sem Incidência da Contribuição; 09=Operação com Suspensão da Contribuição;
+                         ::cXml+= ::XmlTag( "CST"       , Iif(!(::cCstPisnt $ [04_05_06_07_08_09]), [04], Left(::cCstPisnt, 2))) // Código de Situação Tributária do PIS 04=operação Tributável (tributação monofásica (alíquota zero)); 05=operação Tributável (Substituição Tributária); 06=operação Tributável (alíquota zero); 07=operação Isenta da Contribuição; 08=operação Sem Incidência da Contribuição; 09=operação com Suspensão da Contribuição;
                    ::cXml+= "</PISNT>"
              ::cXml+= "</PIS>"
              ::cXml+= "<COFINS>"
@@ -2336,8 +2339,8 @@ METHOD fCria_Cobranca()  // Grupo Y. Dados da Cobrança
 
          If !Empty(::nVdup) .and. ::cIndPag # [0]
              ::cXml+= "<dup>"
-                    ::cXml+= ::XmlTag( "nDup"  , Left(::cNDup, 60))                                                              // Obrigatória informação do número de parcelas com 3 algarismos, sequenciais e consecutivos. Ex.: ?001?,?002?,?003?,... Observação: este padrão de preenchimento será Obrigatório somente a partir de 03/09/2018
-                    ::cXml+= ::XmlTag( "dVenc" , ::DateXml(::dDvencp))                                                           // Formato: ?AAAA-MM-DD?. Obrigatória a informação da data de vencimento na ordem crescente das datas. Ex.: ?2018-06-01?,?2018-07-01?, ?2018-08-01?,...
+                    ::cXml+= ::XmlTag( "nDup"  , Left(::cNDup, 60))                                                              // Obrigatória informação do número de parcelas com 3 algarismos, sequenciais e consecutivos. Ex.: “001”,“002”,“003”,... Observação: este padrão de preenchimento será Obrigatório somente a partir de 03/09/2018
+                    ::cXml+= ::XmlTag( "dVenc" , ::DateXml(::dDvencp))                                                           // Formato: “AAAA-MM-DD”. Obrigatória a informação da data de vencimento na ordem crescente das datas. Ex.: “2018-06-01”,“2018-07-01”, “2018-08-01”,...
                     ::cXml+= ::XmlTag( "vDup"  , ::nVdup)                                                                        // Valor da Parcela
              ::cXml+= "</dup>"
          
@@ -2467,7 +2470,7 @@ METHOD fCria_ProdImporta()                                                      
                 ::cXml+= ::XmlTag( "CNPJ" , Left(::SoNumeroCnpj(::cCnpja), 14))                                                  // cnpj do adquirinte ou encomendante  </CNPJ>
              EndIf 
              If ::nTpintermedio # 1 .and. ::cUfterceiro # [EX]
-                ::cXml+= ::XmlTag( "UFTerceiro" , Left(::cUfterceiro, 2))                                                        // Obrigatória a informação no caso de importação por conta e ordem ou por encomenda. Não aceita o valor "EX".
+                ::cXml+= ::XmlTag( "UFTerceiro" , Left(::cUfterceiro, 2))                                                        // Obrigatória a informação no caso de importação por conta e ordem ou por encomenda. não aceita o valor "EX".
              EndIf 
  
              ::cXml+= ::XmlTag( "cExportador" , Left(::cCexportador, 60))                                                        // código do exportador 1-60 c  
@@ -2736,7 +2739,7 @@ METHOD fConsultaCNPJ(cCnpj)
    hb_jsonDecode(cRetorno, @hResponse)
 
    If ValType(hResponse) # [H]
-      Return ([ERRO|O servidor retornou um formato inválido (Não é JSON)])
+      Return ([ERRO|O servidor retornou um formato inválido (não é JSON)])
    Endif
 
    If Malc_HHasKey(hResponse, [message])
@@ -2882,14 +2885,15 @@ METHOD fCria_IdeAbi()
       ::cXml+= ::XmlTag( [tpImp] , Iif( !( ::cTpimp $ [0_1_2] ), [1], Left( ::cTpimp, 1 ) ) )
 
       ::cXml+= [<gModNat>]
-         ::cXml+= ::XmlTag( [modOper], PadL( AllTrim( ::cAbiModOper ), 2, [0] ) )
-         ::cXml+= ::XmlTag( [natOper], PadL( AllTrim( ::cAbiNatOper ), 2, [0] ) )
+         ::cXml+= ::XmlTag( [modOper], Iif( !( ::cAbiModOper $ [01_02_03_04] ), [01], PadL( AllTrim( ::cAbiModOper ), 2, [0] ) ) )
+         ::cXml+= ::XmlTag( [natOper], Iif( !( ::cAbiNatOper $ [01_02_03_04_05_06_07_08_09_10_11_12_13_14_15] ), [01], PadL( AllTrim( ::cAbiNatOper ), 2, [0] ) ) )
+
          If !Empty( ::cAbiDetOper )
-            ::cXml+= ::XmlTag( [detOper], PadL( AllTrim( ::cAbiDetOper ), 2, [0] ) )
+            ::cXml+= ::XmlTag( [detOper], Iif( !( ::cAbiDetOper $ [01_02_03_04_05_06_07_08_09_10_11_12_13_14_15_16_17_18_19_20_21_22_23_24_25_26_27_28_29_30_31_32_33_34] ), [01], PadL( AllTrim( ::cAbiDetOper ), 2, [0] ) ) )
          EndIf
       ::cXml+= [</gModNat>]
 
-      ::cXml+= ::XmlTag( [tpEmis]      , Iif( !( ::cTpemis $ [1_3_9] ), [1], Left( ::cTpemis, 1 ) ) )
+      ::cXml+= ::XmlTag( [tpEmis]      , Iif( !( ::cTpemis $ [1_9] ), [1], Left( ::cTpemis, 1 ) ) )
       ::cXml+= ::XmlTag( [nSiteAutoriz], Iif( Empty( ::cAbiNSiteAutoriz ), [0], Left( ::cAbiNSiteAutoriz, 1 ) ) )
       ::cXml+= ::XmlTag( [cDV]         , Right( ::cId, 1 ) )
       ::cXml+= ::XmlTag( [tpAmb]       , Iif( !( ::cAmbiente $ [1_2] ), [2], Left( ::cAmbiente, 1 ) ) )
@@ -2939,7 +2943,7 @@ METHOD fCria_EmitenteAbi()
    Local cDoc:= ::SoNumeroCnpj( ::cCnpj ), cNome:= ::cXnomee
 
    If ::cAmbiente == [2]
-      cNome:= [NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL]
+      cNome:= [NF-E ABI EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL]
    EndIf
 
    ::cXml+= [<emit>]
@@ -2949,7 +2953,7 @@ METHOD fCria_EmitenteAbi()
          ::cXml+= ::XmlTag( [CNPJ], PadL( cDoc, 14, [0] ) )
       EndIf
 
-      ::cXml+= ::XmlTag( [xNome], Left( cNome, 60 ) )
+      ::cXml+= ::XmlTag( [xNome], Left( cNome, Iif( ::cAmbiente == [2], 82, 60 ) ) )
 
       If !Empty( ::cXfant )
          ::cXml+= ::XmlTag( [xFant], Left( ::cXfant, 60 ) )
@@ -2957,7 +2961,7 @@ METHOD fCria_EmitenteAbi()
 
       ::fCria_EnderecoAbiAux( [enderEmit], ::aAbiEnderEmit )
 
-      ::cXml+= ::XmlTag( [tpEmit], PadL( AllTrim( ::cAbiTpEmit ), 2, [0] ) )
+      ::cXml+= ::XmlTag( [tpEmit], Iif( !( AllTrim( ::cAbiTpEmit ) $ [01_02_03_04_05_06_07_08_09_10_99] ), [01], PadL( AllTrim( ::cAbiTpEmit ), 2, [0] ) ) )
    ::cXml+= [</emit>]
 Return (Nil)
 
@@ -3003,7 +3007,7 @@ METHOD fCria_TransmitentesAbi()
        ::cXml+= [<transmit nTransmit="] + hb_NtoS( i ) + [">]
 
           If !lArremat
-             ::cXml+= ::XmlTag( [indDeclarante], Iif( aItem[ 4 ] == [1], [1], [0] ) )
+             ::cXml+= ::XmlTag( [indDeclarante], Iif( !aItem[ 4 ] $ [0_1], [0], Left( aItem[ 4 ], 1 ) ) )  
           EndIf
 
           If Len( aItem[ 1 ] ) == 11
@@ -3012,7 +3016,7 @@ METHOD fCria_TransmitentesAbi()
              ::cXml+= ::XmlTag( [CNPJ], PadL( aItem[ 1 ], 14, [0] ) )
           EndIf
 
-          ::cXml+= ::XmlTag( [xNome], Left( Iif( ::cAmbiente == [2], [NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL], aItem[ 2 ] ), 60 ) )
+          ::cXml+= ::XmlTag( [xNome], Left( Iif( ::cAmbiente == [2], [NF-E ABI EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL], aItem[ 2 ] ), 62 ) )
 
           If ValType( aItem[ 6 ] ) == [A] .and. Len( aItem[ 6 ] ) >= 7
              ::fCria_EnderecoAbiAux( [enderTransmit], aItem[ 6 ] )
@@ -3021,8 +3025,9 @@ METHOD fCria_TransmitentesAbi()
           If aItem[ 3 ] > 0
              ::cXml+= ::XmlTag( [pTransIndiv], aItem[ 3 ], 4 )
           EndIf
+
           If !Empty( aItem[ 5 ] )
-             ::cXml+= ::XmlTag( [indContrib], Left( aItem[ 5 ], 1 ) )
+             ::cXml+= ::XmlTag( [indContrib], Iif( !aItem[ 5 ] $ [0_1_2], [0], Left( aItem[ 5 ], 1 ) ) )      
           EndIf
 
        ::cXml+= [</transmit>]
@@ -3053,7 +3058,7 @@ METHOD fCria_AdquirentesAbi()
        ::cXml+= [<adquirente nAdquir="] + hb_NtoS( i ) + [">]
 
           If lArremat
-             ::cXml+= ::XmlTag( [indDeclarante], Iif( aItem[ 4 ] == [1], [1], [0] ) )
+             ::cXml+= ::XmlTag( [indDeclarante], Iif( !aItem[ 4 ] $ [0_1], [0], Left( aItem[ 4 ], 1 ) ) ) 
           EndIf
 
           If Len( aItem[ 1 ] ) == 11
@@ -3062,15 +3067,16 @@ METHOD fCria_AdquirentesAbi()
              ::cXml+= ::XmlTag( [CNPJ], PadL( aItem[ 1 ], 14, [0] ) )
           EndIf
 
-          ::cXml+= ::XmlTag( [xNome], Left( Iif( ::cAmbiente == [2], [NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL], aItem[ 2 ] ), 60 ) )
+          ::cXml+= ::XmlTag( [xNome], Left( Iif( ::cAmbiente == [2], [NF-E ABI EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL], aItem[ 2 ] ), 62 ) )
 
           ::fCria_EnderecoAbiAux( [enderAdquirente], aItem[ 6 ] )
 
-          If aItem[ 3 ] > 0
+          If aItem[ 3 ] > 0 .and. ::cTpNf == [0] .and. ::cAbiModOper == [02]
              ::cXml+= ::XmlTag( [pAquisicao], aItem[ 3 ], 4 )
           EndIf
+
           If !Empty( aItem[ 5 ] )
-             ::cXml+= ::XmlTag( [indContrib], Left( aItem[ 5 ], 1 ) )
+             ::cXml+= ::XmlTag( [indContrib], Iif( !aItem[ 5 ] $ [0_1_2], [0], Left( aItem[ 5 ], 1 ) ) )      
           EndIf
 
        ::cXml+= [</adquirente>]
@@ -3182,27 +3188,29 @@ METHOD fCria_ImovelAbi( cTagGrupo, aImovel )
                ::cXml+= ::XmlTag( [cCIB], Left( aI[ 2 ], 60 ) )
             EndIf
             If !Empty( aI[ 3 ] )
-               ::cXml+= ::XmlTag( [indIPTU], Left( aI[ 3 ], 1 ) )
+               ::cXml+= ::XmlTag( [indIPTU], Iif( !( aI[ 3 ] $ [0_1] ), [1], Left( aI[ 3 ], 1 ) ) )
+
                If aI[ 3 ] == [1]
-                  ::cXml+= ::XmlTag( [nIptu], Left( aI[ 4 ], 60 ) )
+                  ::cXml+= ::XmlTag( If( ::lAbiNomesNT2026, [nIPTU], [nIptu] ), Left( aI[ 4 ], 60 ) )
                EndIf
             EndIf
             If !Empty( aI[ 5 ] )
-               ::cXml+= ::XmlTag( [indIncra], Left( aI[ 5 ], 1 ) )
+               ::cXml+= ::XmlTag( If( ::lAbiNomesNT2026, [indINCRA], [indIncra] ), Iif( !( aI[ 5 ] $ [0_1] ), [1], Left( aI[ 5 ], 1 ) ) )
+
                If aI[ 5 ] == [1]
-                  ::cXml+= ::XmlTag( [nIncra], Left( aI[ 6 ], 60 ) )
+                  ::cXml+= ::XmlTag( If( ::lAbiNomesNT2026, [nINCRA], [nIncra] ), Left( aI[ 6 ], 60 ) )
                EndIf
             EndIf
          ::cXml+= [</cadastro>]
       EndIf
 
-      ::cXml+= ::XmlTag( [espImovel], PadL( AllTrim( aI[ 7 ] ), 2, [0] ) )
+      ::cXml+= ::XmlTag( [espImovel], Iif( !( AllTrim( aI[ 7 ] ) $ [01_02_03_04_05_06_07_08_09_10_11_12_99] ), [01], PadL( AllTrim( aI[ 7 ] ), 2, [0] ) ) )
 
       If AllTrim( aI[ 7 ] ) == [99]
          ::cXml+= ::XmlTag( [xOutrosEspecies], Left( aI[ 8 ], 60 ) )
       EndIf
       If !Empty( aI[ 9 ] )
-         ::cXml+= ::XmlTag( [enquadramento], PadL( AllTrim( aI[ 9 ] ), 2, [0] ) )
+         ::cXml+= ::XmlTag( [enquadramento], Iif( !( AllTrim( aI[ 9 ] ) $ [01_02_03_04] ), [01], PadL( AllTrim( aI[ 9 ] ), 2, [0] ) ) )
       EndIf
 
       ::fCria_EnderecoAbiAux( [enderImovel], aI[ 10 ] )
@@ -3255,7 +3263,7 @@ METHOD fCria_OperacaoAbi()
       ::cXml+= ::XmlTag( [vTotalOperacao], ::nAbiVTotalOperacao, 2 )
 
       If !Empty( ::cAbiIndTorna )
-         ::cXml+= ::XmlTag( [indTorna], Left( ::cAbiIndTorna, 1 ) )
+         ::cXml+= ::XmlTag( [indTorna], Iif( !::cAbiIndTorna $ [0_1], [0], Left( ::cAbiIndTorna, 1 ) ) )
       EndIf
 
       If lTorna
@@ -3270,7 +3278,8 @@ METHOD fCria_OperacaoAbi()
       // XSD: gIncorpLote vem ANTES do gRedAjusteImovel
       If !Empty( ::cAbiIndIncorpLote )
          ::cXml+= [<gIncorpLote>]
-            ::cXml+= ::XmlTag( [indIncorpLote], Left( ::cAbiIndIncorpLote, 1 ) )
+            ::cXml+= ::XmlTag( [indIncorpLote], Iif( !::cAbiIndIncorpLote $ [0_1], [0], Left( ::cAbiIndIncorpLote, 1 ) ) )
+
             If ::cAbiIndIncorpLote == [1]
                If !Empty( ::cAbiCnpjEmpImob )
                   ::cXml+= ::XmlTag( [CNPJempImob], PadL( ::SoNumeroCnpj( ::cAbiCnpjEmpImob ), 14, [0] ) )
@@ -3301,14 +3310,15 @@ METHOD fCria_OperacaoAbi()
       EndIf
 
       If !Empty( ::cAbiIndRedSocial ) .and. cMod # [03] .and. !lTorna .and. !( PadL( AllTrim( ::cAbiImovEnquadr ), 2, [0] ) $ [02_04] )
-         ::cXml+= ::XmlTag( [indRedSocial], Left( ::cAbiIndRedSocial, 1 ) )
+         ::cXml+= ::XmlTag( [indRedSocial], Iif( !::cAbiIndRedSocial $ [0_1], [0], Left( ::cAbiIndRedSocial, 1 ) ) )
          If ::cAbiIndRedSocial == [1] .and. ::nAbiVRedSocial > 0
             ::cXml+= ::XmlTag( [vRedSocial], ::nAbiVRedSocial, 2 )
          EndIf
       EndIf
 
       ::cXml+= [<instrumento>]
-         ::cXml+= ::XmlTag( [tpInstrumento], PadL( AllTrim( ::cAbiTpInstrumento ), 2, [0] ) )
+         ::cXml+= ::XmlTag( [tpInstrumento], Iif( !::cAbiTpInstrumento $ [01_02_03_04_05_06_07_08_09_10_11_99], [01], PadL( ::cAbiTpInstrumento, 2, [0] ) ) )
+
          If AllTrim( ::cAbiTpInstrumento ) == [99]
             ::cXml+= ::XmlTag( [xOutrosInst], Left( ::cAbiXOutrosInst, 60 ) )
          EndIf
@@ -3316,7 +3326,7 @@ METHOD fCria_OperacaoAbi()
       ::cXml+= [</instrumento>]
 
       If !Empty( ::cAbiIndIntermed )
-         ::cXml+= ::XmlTag( [indIntermedCorret], Left( ::cAbiIndIntermed, 1 ) )
+         ::cXml+= ::XmlTag( [indIntermedCorret], Iif( !::cAbiIndIntermed $ [0_1], [0], Left( ::cAbiIndIntermed, 1 ) ) )
 
          If ::cAbiIndIntermed == [1]
             For i:= 1 To Min( Len( ::aAbiCorretagem ), 99 )
@@ -3372,9 +3382,9 @@ METHOD fCria_TributacaoAbi()
 
       If !Empty( ::cAbiTpEnteGov )
          ::cXml+= [<gCompraGov>]
-            ::cXml+= ::XmlTag( [tpEnteGov], Left( ::cAbiTpEnteGov, 1 ) )
+            ::cXml+= ::XmlTag( [tpEnteGov], Iif( !::cAbiTpEnteGov $ [1_2_3_4], [1], Left( ::cAbiTpEnteGov, 1 ) ) )                            // Left( ::cAbiTpEnteGov, 1 ) )
             ::cXml+= ::XmlTag( [pRedutor] , ::nAbiPRedutorGov, 4 )
-            ::cXml+= ::XmlTag( [tpOperGov], Iif( !( ::cAbiTpOperGov $ [1_2] ), [1], Left( ::cAbiTpOperGov, 1 ) ) )
+            ::cXml+= ::XmlTag( [tpOperGov], Iif( !::cAbiTpOperGov $ [1_2], [1], Left( ::cAbiTpOperGov, 1 ) ) )
          ::cXml+= [</gCompraGov>]
       EndIf
 
@@ -3460,7 +3470,7 @@ METHOD fCria_PagamentoAbi()
       For i:= 1 To Min( Len( ::aAbiPagImovel ), 99 )
           aItem:= ::aAbiPagImovel[ i ]
           ::cXml+= [<detPagImovel nDetPag="] + hb_NtoS( i ) + [">]
-             ::cXml+= ::XmlTag( [tPag], aItem[ 1 ] )
+             ::cXml+= ::XmlTag( [tPag], Iif( !aItem[ 1 ] $ [01_02_03_04_05_06_07], [01], Left( aItem[ 1 ], 2 ) ) )                                    // aItem[ 1 ] )
              If !Empty( aItem[ 3 ] )
                 ::cXml+= ::XmlTag( [xPag], Left( aItem[ 3 ], 120 ) )
              EndIf
@@ -3471,7 +3481,7 @@ METHOD fCria_PagamentoAbi()
       For i:= 1 To Min( Len( ::aAbiPagIncorpLote ), 99 )
           aItem:= ::aAbiPagIncorpLote[ i ]
           ::cXml+= [<detPagIncorpLote nDetPag="] + hb_NtoS( i ) + [">]
-             ::cXml+= ::XmlTag( [tParcela], Left( aItem[ 1 ], 16 ) )
+             ::cXml+= ::XmlTag( [tParcela], Iif( !aItem[ 1 ] $ [Sinal_Entrada_Mensal_Bimestral_Trimestral_Quadrimestral_Semestral_Anual_Isolada_Chaves/entrega_Saldo residual_Associativo], [Sinal], Left( aItem[ 1 ], 16 ) ) )
              ::cXml+= ::XmlTag( [nParcela], aItem[ 2 ], 0 )
              If !Empty( aItem[ 3 ] )
                 ::cXml+= ::XmlTag( [xParcela], Left( aItem[ 3 ], 400 ) )
@@ -3540,13 +3550,17 @@ Return (Nil)
  * <ds:Signature>. O qrCode tem de 100 a 600 caracteres e a urlChave de 21 a 85.
  */
 METHOD fCria_SuplementaresAbi()
-   Local cQr:= AllTrim( ::cAbiUrlChave )
+   Local cUrl:= AllTrim( ::cAbiUrlChave ), cQr
 
-   If Empty( cQr )
+   If Empty( cUrl )
+      cUrl:= AllTrim( Iif( Left( ::cAmbiente, 1 ) == [1], ::cAbiUrlChaveProd, ::cAbiUrlChaveHom ) )   // ZX03-10: endereco depende do tpAmb
+   EndIf
+
+   If Empty( cUrl )
       Return (Nil)
    EndIf
 
-   cQr+= [?] + ::cId + [|1|] + Left( ::cAmbiente, 1 )
+   cQr:= cUrl + [/qrcode?chNFeABI=] + ::cId + [&tpAmb=] + Left(::cAmbiente, 1)
 
    If ::cTpemis == [9]
       cQr+= [|] + SubStr( DToS( ::dDataE ), 7, 2 )
@@ -3555,7 +3569,7 @@ METHOD fCria_SuplementaresAbi()
 
    ::cXml+= [<infNFeSupl>]
       ::cXml+= "<qrCode><![CDATA[" + cQr + "]]></qrCode>"                                                   // ZX02
-      ::cXml+= ::XmlTag( [urlChave], Left( ::cAbiUrlChave, 85 ) )
+      ::cXml+= ::XmlTag( [urlChave], Left( cUrl, 85 ) )
    ::cXml+= [</infNFeSupl>]
 Return (Nil)
 
@@ -3836,7 +3850,7 @@ METHOD StringXML(cTexto)
    cTexto:= StrTran(cTexto, "'", "&#39;")
    cTexto:= StrTran(cTexto, "<", "&lt;")
    cTexto:= StrTran(cTexto, ">", "&gt;")
-   cTexto:= StrTran(cTexto, "º", "&#176;")
+   cTexto:= StrTran(cTexto, "°", "&#176;")
    cTexto:= StrTran(cTexto, "ª", "&#170;")
 Return (cTexto)
 
@@ -4232,7 +4246,7 @@ HB_FUNC( LERCERTIFICADOPFXNATIVE )
    }
 
    fileData = ( BYTE * ) hb_xgrab( fileSize );
-   if( ! ReadFile( hFile, fileData, fileSize, &bytesRead, NULL ) || bytesRead # fileSize )
+   if( ! ReadFile( hFile, fileData, fileSize, &bytesRead, NULL ) || bytesRead != fileSize )
    {
       hb_xfree( fileData );
       CloseHandle( hFile );
@@ -4338,7 +4352,7 @@ HB_FUNC( ASSINARRPSSPNATIVE )
       return;
    }
 
-   while( ( pCert = CertEnumCertificatesInStore( hStore, pCert ) ) # NULL )
+   while( ( pCert = CertEnumCertificatesInStore( hStore, pCert ) ) != NULL )
    {
       DWORD cbSerial = pCert->pCertInfo->SerialNumber.cbData;
       char serialRev[ 256 ];
