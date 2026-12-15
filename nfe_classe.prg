@@ -4095,14 +4095,21 @@ Return (SubStr(cDados, nStart, nPos - 1))
 #ifdef _MSC_VER
 #pragma comment( lib, "advapi32.lib" )
 #pragma comment( lib, "crypt32.lib" )
-#pragma comment( lib, "cryptui.lib" )
+#endif
+
+#ifndef CERT_NCRYPT_KEY_SPEC
+#define CERT_NCRYPT_KEY_SPEC 0xFFFFFFFF
+#endif
+
+#ifndef CRYPT_STRING_BASE64
+#define CRYPT_STRING_BASE64 0x00000001
 #endif
 
 #ifndef CRYPT_STRING_NOCRLF
 #define CRYPT_STRING_NOCRLF 0x40000000
 #endif
 
-PCCERT_CONTEXT WINAPI CryptUIDlgSelectCertificateFromStore(
+typedef PCCERT_CONTEXT ( WINAPI * PFN_CRYPTUIDLGSELECTCERT )(
    HCERTSTORE hCertStore,
    HWND hwnd,
    LPCWSTR pwszTitle,
@@ -4110,6 +4117,30 @@ PCCERT_CONTEXT WINAPI CryptUIDlgSelectCertificateFromStore(
    DWORD dwDontUseColumn,
    DWORD dwFlags,
    void * pvReserved );
+
+static PCCERT_CONTEXT nfse_select_cert_dialog(
+   HCERTSTORE hCertStore,
+   HWND hwnd,
+   LPCWSTR pwszTitle,
+   LPCWSTR pwszDisplayString,
+   DWORD dwDontUseColumn,
+   DWORD dwFlags,
+   void * pvReserved )
+{
+   HMODULE hCryptUI = LoadLibraryA( "cryptui.dll" );
+   PFN_CRYPTUIDLGSELECTCERT pfnSelect = NULL;
+   PCCERT_CONTEXT pRes = NULL;
+
+   if( ! hCryptUI )
+      return NULL;
+
+   pfnSelect = ( PFN_CRYPTUIDLGSELECTCERT ) GetProcAddress( hCryptUI, "CryptUIDlgSelectCertificateFromStore" );
+   if( pfnSelect )
+      pRes = pfnSelect( hCertStore, hwnd, pwszTitle, pwszDisplayString, dwDontUseColumn, dwFlags, pvReserved );
+
+   FreeLibrary( hCryptUI );
+   return pRes;
+}
 
 static void nfse_hex_from_blob_reversed( const BYTE * pData, DWORD cbData, char * out )
 {
@@ -4202,7 +4233,7 @@ HB_FUNC( SELECIONARCERTIFICADONATIVE )
       return;
    }
 
-   pCert = CryptUIDlgSelectCertificateFromStore( hStore, NULL,
+   pCert = nfse_select_cert_dialog( hStore, NULL,
                                                  L"Selecione o certificado para uso da NF-e / DF-e",
                                                  L"Selecione o certificado digital",
                                                  0, 0, NULL );
@@ -4468,10 +4499,6 @@ HB_FUNC( ASSINARRPSSPNATIVE )
       nfse_return_last_error( "ERRO_ASSINATURA_RPS: nao foi possivel obter a chave privada." );
       return;
    }
-
-#ifndef CERT_NCRYPT_KEY_SPEC
-#define CERT_NCRYPT_KEY_SPEC 0xFFFFFFFF
-#endif
 
    if( dwKeySpec == CERT_NCRYPT_KEY_SPEC )
    {
