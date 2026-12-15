@@ -12,7 +12,7 @@
  *          : Jair Barreto                                                   *
  *          : Franklin Brasil                                                *
  * DATA     : 10.06.2025                                                     *
- * ULT. ALT.: 11.12.2026                                                     *
+ * ULT. ALT.: 15.12.2026                                                     *
  *****************************************************************************/
 #include <hbclass.ch>
 #pragma -w0
@@ -36,6 +36,7 @@ CLASS Malc_GeraXml
    VAR cNrdoc                  AS Character INIT [] 
    VAR cVersao                 AS Character INIT [4.00]                           // Grupo A
    VAR cId                     AS Character INIT []                               // Grupo A
+   VAR cCertificado            AS Character INIT []                               // Nome amigável / CN resumido
    VAR cCertNomecer            AS Character INIT []                               // Nome do certificado retornado
    VAR cCertEmissor            AS Character INIT []                               // Nome do Emissor do certificado retornado
    VAR dCertDataini                         INIT CToD( [] )                       // Data Inicial de Validade do certificado retornado
@@ -94,7 +95,7 @@ CLASS Malc_GeraXml
    VAR cIndintermed            AS Character INIT [0]
    VAR cIndop                  AS Character INIT []                               // 6 digitos
    VAR cProcemi                AS Character INIT [0]                              // 0 - emissão de NF-e com aplicativo do contribuinte
-   VAR cVerproc                AS Character INIT [4.00_B30]
+   VAR cVerproc                AS Character INIT [2026_12]
    VAR dDhCont                 AS Character INIT []                               // Data-hora contingência       FSDA - tpEmis = 5
    VAR cxJust                  AS Character INIT []                               // Justificativa contingência   FSDA - tpEmis = 5
    VAR cRefnfe                 AS Character INIT []                               // Grupo BA
@@ -475,18 +476,18 @@ CLASS Malc_GeraXml
    // TAG Ibscbs - Reforma tributária
    VAR cCclasstrib             AS Character INIT []                                                                     // Código da Classificação Tributária do IBS/CBS                                                                                             
    VAR nVbcibs                 AS Num       INIT 0                                                                      // Valor da Base de cálculo comum a IBS/CBS                                                                                                  
-   VAR nPibsuf                 AS Num       INIT 0.1                              // fixo para 2026 depois vai mudar    // Alíquota do IBS Estadual                                                                                                                  
+   VAR nPibsuf                 AS Num       INIT 0.05 // 0.1                              // fixo para 2026 depois vai mudar    // Alíquota do IBS Estadual                                                                                                                  
    VAR nPdifgibuf              AS Num       INIT 0                                                                      // Percentual de diferimento                                                                                                                 
    VAR nVdevtribgibuf          AS Num       INIT 0                                                                      // Valor do diferimento                                                                                                                      
    VAR nPredaliqgibuf          AS Num       INIT 0                                                                      // Percentual da redução de Alíquota do cClassTrib                                                                                                                                             7  Valor do tributo devolvido. No fornecimento de energia elétrica, água, esgoto e gás natural e em outras hipóteses definidas no regulamento
    VAR nVibsuf                 AS Num       INIT 0                                                                      // Valor do IBS de competência da UF                                                                                                                                   
-   VAR nPibsmun                AS Num       INIT 0                                                                      // Alíquota do IBS Municipal                                                                                                                               
+   VAR nPibsmun                AS Num       INIT 0.05 // 0                                                                      // Alíquota do IBS Municipal                                                                                                                               
    VAR nPdifgibsmun            AS Num       INIT 0                                                                      // Percentual de diferimento                                                                                                                               
    VAR nVcbop                  AS Num       INIT 0                                                                      //                                                                                                                                     
    VAR nVdevtribgibsmun        AS Num       INIT 0                                                                      //                                                                                                                           
    VAR nPredaliqibsmun         AS Num       INIT 0                                                                      // Percentual da redução de Alíquota do cClassTrib                             
    VAR nVibsmun                AS Num       INIT 0                                                                      // Valor do IBS de competência do município                                                                                                                   
-   VAR nPcbs                   AS Num       INIT 0.9                              // fixo para 2026 depois vai mudar    // Alíquota da CBS                                                                                                                                            
+   VAR nPcbs                   AS Num       INIT 10.4 //0.9                              // fixo para 2026 depois vai mudar    // Alíquota da CBS                                                                                                                                            
    VAR nPpDifgcbs              AS Num       INIT 0                                                                      // Percentual de diferimento                                                                                                                                                                                                                                            
    VAR nVcbsopgcbs             AS Num       INIT 0                                                                      // Valor do diferimento                                                                                                                                     
    VAR nVdevtribgcbs           AS Num       INIT 0                                                                      // Valor da CBS devolvida. No fornecimento de energia elétrica, água, esgoto e gás natural e em outras hipóteses definidas no regulamento                   
@@ -745,6 +746,7 @@ CLASS Malc_GeraXml
    METHOD LimpaPropriedadesImposto()                                              // Jair  Barreto
    METHOD fCertificadoNative()
    METHOD fCertificadoPfx()                                                       // cCertificadoArquivo, cCertificadoSenha
+   METHOD fAssinaRpsSp()                                                          // cTexto, cSerial
    METHOD fConsultaGTIN()                                                         // cGtin
    METHOD ExtraiTag()                                                             // cXml, cTag
    METHOD ExtraiTagsRepetidas()                                                   // cXml, cTag
@@ -1492,7 +1494,7 @@ METHOD fCria_ProdutoIcms()
                             ::cXml    += ::XmlTag( "modBCST"  , Iif(!(::cModbcst $ [0_1_2_3_4_5_6]), [3], Left(::cModbcst, 1)))  // Modalidade de determinação da BC do ICMS ST. 0=Preço tabelado ou máximo sugerido, 1=Lista Negativa (valor), 2=Lista Positiva (valor);3=Lista Neutra (valor), 4=Margem Valor Agregado (%), 5=Pauta (valor), 6 = Valor da operação (NT 2019.001)
                             ::cXml    += ::XmlTag( "pMVAST"   , ::nPmvast, 4)
                             ::cXml    += ::XmlTag( "pRedBCST" , ::nPredbcst, 4)
-                            ::cXml    += ::XmlTag( "vBCST"    , ::nVbct)
+                            ::cXml    += ::XmlTag( "vBCST"    , ::nVbcst)
                             ::cXml    += ::XmlTag( "pICMSST"  , ::nPicmst, 4)
                             ::cXml    += ::XmlTag( "vICMSST"  , ::nVicmsst:= Round(::nVbcst * (::nPicmst / 100), 2) )
                             ::nVbcst_t+= ::nVbcst                                                                                // já acumula o valor dos base de cálculo da subs. tributária para os totais
@@ -1680,7 +1682,7 @@ METHOD fCria_ProdutoIcms_Na()  //Grupo NA. ICMS para a UF de destino
              ::cXml           += ::XmlTag( "vICMSUFDest"    , ::nVicmsufdest)                                                    // Valor do ICMS Interestadual para a UF de destino, já considerando o valor do ICMS relativo ao Fundo de Combate à Pobreza naquela UF.
              ::cXml           += ::XmlTag( "vICMSUFRemet"   , ::nVicmsufremet)                                                   // Valor do ICMS Interestadual para a UF do remetente. Nota: A partir de 2019, este valor será zero.
              ::nVfcpufdest_t  += ::nVfcpufdest                                                                                   // já acumula o valor para os totais
-             ::nVicmsufdest_t += ::Vicmsufdest                                                                                   // já acumula o valor para os totais
+             ::nVicmsufdest_t += ::nVicmsufdest                                                                                  // já acumula o valor para os totais
              ::nVicmsufremet_t+= ::nVicmsufremet                                                                                 // já acumula o valor para os totais
       ::cXml+= "</ICMSUFDest>"
    EndIf 
@@ -2639,6 +2641,17 @@ METHOD fCertificadoPfx(cCertificadoArquivo, cCertificadoSenha)
       Endif
    Endif
 Return (Nil)
+
+* ----------------> Metodo para Assinar RPS SP via CryptoAPI <-------------- *
+METHOD fAssinaRpsSp(cTexto, cSerial)
+   hb_Default(@cSerial, ::cCertSerial)
+   If Empty(cSerial)
+      Return ([ERRO_ASSINATURA_RPS: serial do certificado nao informado.])
+   Endif
+   If Empty(cTexto)
+      Return ([ERRO_ASSINATURA_RPS: texto para assinatura vazio.])
+   Endif
+Return (AssinarRpsSpNative(AllTrim(cSerial), cTexto))
 
 * --------------------------> Metodo para Consultar Gtin <-------------------- *
 METHOD fConsultaGTIN(cGtin)
@@ -3774,7 +3787,7 @@ METHOD fEnviaRequisicao(cMetodo, cUrl, cDados, lUsaCertificado)
    ENDSEQUENCE
 
    If !lOk
-      Return ([RRO|Falha no envio (Send) para a URL: ] + cUrl)
+      Return ([ERRO|Falha no envio (Send) para a URL: ] + cUrl)
    Endif 
 
    cRetorno:= oServer:ResponseBody
@@ -4145,7 +4158,7 @@ HB_FUNC( SELECIONARCERTIFICADONATIVE )
    }
 
    pCert = CryptUIDlgSelectCertificateFromStore( hStore, NULL,
-                                                 L"Selecione o certificado para uso da NFS-e",
+                                                 L"Selecione o certificado para uso da NF-e / DF-e",
                                                  L"Selecione o certificado digital",
                                                  0, 0, NULL );
    if( ! pCert )
@@ -4208,6 +4221,9 @@ HB_FUNC( LERCERTIFICADOPFXNATIVE )
    WCHAR wPassword[ 512 ];
    HCERTSTORE hPfxStore = NULL;
    PCCERT_CONTEXT pCert = NULL;
+   PCCERT_CONTEXT pIter = NULL;
+   PCCERT_CONTEXT pFirst = NULL;
+   PCCERT_CONTEXT pWithKey = NULL;
    DWORD needed = 0;
    char subject[ 1024 ];
    char issuer[ 1024 ];
@@ -4269,7 +4285,28 @@ HB_FUNC( LERCERTIFICADOPFXNATIVE )
       return;
    }
 
-   pCert = CertEnumCertificatesInStore( hPfxStore, NULL );
+   while( ( pIter = CertEnumCertificatesInStore( hPfxStore, pIter ) ) != NULL )
+   {
+      DWORD cbKeyProv = 0;
+
+      if( ! pFirst )
+         pFirst = CertDuplicateCertificateContext( pIter );
+
+      if( ! pWithKey && CertGetCertificateContextProperty( pIter, CERT_KEY_PROV_INFO_PROP_ID, NULL, &cbKeyProv ) )
+         pWithKey = CertDuplicateCertificateContext( pIter );
+   }
+
+   if( pWithKey )
+   {
+      pCert = pWithKey;
+      if( pFirst )
+         CertFreeCertificateContext( pFirst );
+   }
+   else
+   {
+      pCert = pFirst;
+   }
+
    if( ! pCert )
    {
       CertCloseStore( hPfxStore, 0 );
@@ -4314,6 +4351,7 @@ HB_FUNC( LERCERTIFICADOPFXNATIVE )
 
    hb_retc( result );
 
+   CertFreeCertificateContext( pCert );
    CertCloseStore( hPfxStore, 0 );
 }
 
@@ -4383,6 +4421,14 @@ HB_FUNC( ASSINARRPSSPNATIVE )
       CertFreeCertificateContext( pFound );
       CertCloseStore( hStore, 0 );
       nfse_return_last_error( "ERRO_ASSINATURA_RPS: nao foi possivel obter a chave privada." );
+      return;
+   }
+
+   if( dwKeySpec == CERT_NCRYPT_KEY_SPEC )
+   {
+      CertFreeCertificateContext( pFound );
+      CertCloseStore( hStore, 0 );
+      hb_retc( "ERRO_ASSINATURA_RPS: certificado CNG/KSP nao suportado via CryptoAPI legado." );
       return;
    }
 
