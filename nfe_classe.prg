@@ -746,6 +746,7 @@ CLASS Malc_GeraXml
    METHOD LimpaPropriedadesImposto()                                              // Jair  Barreto
    METHOD fCertificadoNative()
    METHOD fCertificadoPfx()                                                       // cCertificadoArquivo, cCertificadoSenha
+   METHOD fBuscaCertificado()                                                     // cNomeCertificado, @dValidFrom, @dValidTo
    METHOD fAssinaRpsSp()                                                          // cTexto, cSerial
    METHOD fConsultaGTIN()                                                         // cGtin
    METHOD ExtraiTag()                                                             // cXml, cTag
@@ -2642,6 +2643,50 @@ METHOD fCertificadoPfx(cCertificadoArquivo, cCertificadoSenha)
    Endif
 Return (Nil)
 
+* -------> Metodo para Buscar Certificado por Nome via CryptoAPI (sem CAPICOM) < *
+METHOD fBuscaCertificado(cNomeCertificado, dValidFrom, dValidTo)
+   Local cDados
+
+   hb_Default(@cNomeCertificado, [])
+   cNomeCertificado:= AllTrim(cNomeCertificado)
+   dValidFrom      := CToD([])
+   dValidTo        := CToD([])
+
+   If Empty(cNomeCertificado)
+      Return (.F.)
+   Endif
+
+   cDados:= BuscarCertificadoNative(cNomeCertificado)
+   If Empty(cDados) .or. Left(cDados, 5) == [ERRO_]
+      Return (.F.)
+   Endif
+
+   ::cCertNomecer:= ::cCertificado:= CertNativeToken(cDados, 1)
+   ::cCertEmissor:= CertNativeToken(cDados, 2)
+   ::dCertDataini:= StoD(CertNativeToken(cDados, 3))
+   ::dCertDatafim:= StoD(CertNativeToken(cDados, 4))
+   ::cCertImprDig:= CertNativeToken(cDados, 5)
+   ::cCertSerial := CertNativeToken(cDados, 6)
+   ::nCertVersao := Val(CertNativeToken(cDados, 7))
+   ::lCertInstall:= CertNativeToken(cDados, 8) == [1]
+
+   If Dtos(::dCertDatafim) < Dtos(Date())
+      ::lCertVencido:= .T.
+   Else
+      ::lCertVencido:= .F.
+   Endif
+
+   If [CN=] $ ::cCertificado
+      ::cCertificado:= Substr(::cCertificado, At([CN=], ::cCertificado) + 3)
+      If [,] $ ::cCertificado
+         ::cCertificado:= Substr(::cCertificado, 1, At([,], ::cCertificado) - 1)
+      Endif
+   Endif
+
+   dValidFrom:= ::dCertDataini
+   dValidTo  := ::dCertDatafim
+Return (.T.)
+
 * ----------------> Metodo para Assinar RPS SP via CryptoAPI <-------------- *
 METHOD fAssinaRpsSp(cTexto, cSerial)
    hb_Default(@cSerial, ::cCertSerial)
@@ -4424,6 +4469,10 @@ HB_FUNC( ASSINARRPSSPNATIVE )
       return;
    }
 
+#ifndef CERT_NCRYPT_KEY_SPEC
+#define CERT_NCRYPT_KEY_SPEC 0xFFFFFFFF
+#endif
+
    if( dwKeySpec == CERT_NCRYPT_KEY_SPEC )
    {
       CertFreeCertificateContext( pFound );
@@ -4513,6 +4562,118 @@ HB_FUNC( ASSINARRPSSPNATIVE )
    if( mustFreeKey ) CryptReleaseContext( ( HCRYPTPROV ) hKey, 0 );
    CertFreeCertificateContext( pFound );
    CertCloseStore( hStore, 0 );
+}
+
+static void cert_upper_copy( const char * src, char * dst, size_t dstLen )
+{
+   size_t i = 0;
+   if( ! dst || dstLen == 0 ) return;
+   if( ! src ) { dst[ 0 ] = '\0'; return; }
+   while( src[ i ] && i + 1 < dstLen )
+   {
+      dst[ i ] = ( char ) CharUpperA( ( LPSTR ) ( ULONG_PTR ) ( unsigned char ) src[ i ] );
+      ++i;
+   }
+   dst[ i ] = '\0';
+}
+
+HB_FUNC( BUSCARCERTIFICADONATIVE )
+{
+   const char * nomeBusca = hb_parc( 1 );
+   char nomeBuscaUpper[ 512 ];
+   HCERTSTORE hStore = NULL;
+   PCCERT_CONTEXT pCert = NULL;
+   char subject[ 1024 ];
+   char subjectUpper[ 1024 ];
+   char issuer[ 1024 ];
+   char validFrom[ 16 ];
+   char validTo[ 16 ];
+   char thumb[ 128 ];
+   char serial[ 256 ];
+   char version[ 16 ];
+   char archived[ 2 ];
+   BYTE hash[ 64 ];
+   DWORD hashLen = sizeof( hash );
+   DWORD needed = 0;
+   char result[ 4096 ];
+   BOOL achou = FALSE;
+
+   if( ! nomeBusca || ! *nomeBusca )
+   {
+      hb_retc( "" );
+      return;
+   }
+
+   cert_upper_copy( nomeBusca, nomeBuscaUpper, sizeof( nomeBuscaUpper ) );
+
+   hStore = CertOpenStore( CERT_STORE_PROV_SYSTEM_A, 0, 0,
+                           CERT_SYSTEM_STORE_CURRENT_USER | CERT_STORE_READONLY_FLAG, "MY" );
+   if( ! hStore )
+   {
+      nfse_return_last_error( "ERRO_CERTIFICADO: nao foi possivel abrir o repositorio MY." );
+      return;
+   }
+
+   while( ( pCert = CertEnumCertificatesInStore( hStore, pCert ) ) != NULL )
+   {
+      subject[ 0 ] = '\0';
+      CertNameToStrA( X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+                      &pCert->pCertInfo->Subject,
+                      CERT_X500_NAME_STR | CERT_NAME_STR_REVERSE_FLAG,
+                      subject, sizeof( subject ) );
+
+      cert_upper_copy( subject, subjectUpper, sizeof( subjectUpper ) );
+
+      if( strstr( subjectUpper, nomeBuscaUpper ) != NULL )
+      {
+         issuer[ 0 ] = validFrom[ 0 ] = validTo[ 0 ] = '\0';
+         thumb[ 0 ] = serial[ 0 ] = version[ 0 ] = archived[ 0 ] = result[ 0 ] = '\0';
+         hashLen = sizeof( hash );
+
+         CertNameToStrA( X509_ASN_ENCODING | PKCS_7_ASN_ENCODING,
+                         &pCert->pCertInfo->Issuer,
+                         CERT_X500_NAME_STR | CERT_NAME_STR_REVERSE_FLAG,
+                         issuer, sizeof( issuer ) );
+
+         nfse_filetime_to_yyyymmdd( &pCert->pCertInfo->NotBefore, validFrom );
+         nfse_filetime_to_yyyymmdd( &pCert->pCertInfo->NotAfter, validTo );
+
+         if( CertGetCertificateContextProperty( pCert, CERT_HASH_PROP_ID, hash, &hashLen ) )
+            nfse_hex_from_blob_direct( hash, hashLen, thumb );
+
+         nfse_hex_from_blob_reversed( pCert->pCertInfo->SerialNumber.pbData,
+                                      pCert->pCertInfo->SerialNumber.cbData,
+                                      serial );
+
+         wsprintfA( version, "%lu", pCert->pCertInfo->dwVersion + 1 );
+
+         needed = 0;
+         archived[ 0 ] = CertGetCertificateContextProperty( pCert, CERT_ARCHIVED_PROP_ID, NULL, &needed ) ? '1' : '0';
+         archived[ 1 ] = '\0';
+
+         nfse_append_field( result, sizeof( result ), subject, TRUE );
+         nfse_append_field( result, sizeof( result ), issuer, TRUE );
+         nfse_append_field( result, sizeof( result ), validFrom, TRUE );
+         nfse_append_field( result, sizeof( result ), validTo, TRUE );
+         nfse_append_field( result, sizeof( result ), thumb, TRUE );
+         nfse_append_field( result, sizeof( result ), serial, TRUE );
+         nfse_append_field( result, sizeof( result ), version, TRUE );
+         nfse_append_field( result, sizeof( result ), archived, FALSE );
+
+         achou = TRUE;
+         break;
+      }
+   }
+
+   if( pCert )
+      CertFreeCertificateContext( pCert );
+
+   CertCloseStore( hStore, 0 );
+
+   if( achou )
+      hb_retc( result );
+   else
+      hb_retc( "" );
 }
 
 #pragma ENDDUMP
