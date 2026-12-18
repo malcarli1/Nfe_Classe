@@ -12,7 +12,7 @@
  *          : Jair Barreto                                                   *
  *          : Franklin Brasil                                                *
  * DATA     : 10.06.2025                                                     *
- * ULT. ALT.: 15.12.2026                                                     *
+ * ULT. ALT.: 18.12.2026                                                     *
  *****************************************************************************/
 #include <hbclass.ch>
 #pragma -w0
@@ -4128,7 +4128,7 @@ static PCCERT_CONTEXT nfse_select_cert_dialog(
    void * pvReserved )
 {
    HMODULE hCryptUI = LoadLibraryA( "cryptui.dll" );
-   PFN_CRYPTUIDLGSELECTCERT pfnSelect = NULL;
+   PFN_CRYPTUIDLGSELECTCERT pfnSelect;
    PCCERT_CONTEXT pRes = NULL;
 
    if( ! hCryptUI )
@@ -4199,6 +4199,7 @@ static void nfse_filetime_to_yyyymmdd( const FILETIME * ft, char * out )
 
 static void nfse_append_field( char * out, DWORD outSize, const char * value, BOOL withTab )
 {
+   HB_SYMBOL_UNUSED( outSize );
    if( value )
       lstrcatA( out, value );
    if( withTab )
@@ -4207,8 +4208,8 @@ static void nfse_append_field( char * out, DWORD outSize, const char * value, BO
 
 HB_FUNC( SELECIONARCERTIFICADONATIVE )
 {
-   HCERTSTORE hStore = NULL;
-   PCCERT_CONTEXT pCert = NULL;
+   HCERTSTORE hStore;
+   PCCERT_CONTEXT pCert;
    DWORD needed = 0;
    char subject[ 1024 ];
    char issuer[ 1024 ];
@@ -4234,9 +4235,9 @@ HB_FUNC( SELECIONARCERTIFICADONATIVE )
    }
 
    pCert = nfse_select_cert_dialog( hStore, NULL,
-                                                 L"Selecione o certificado para uso da NF-e / DF-e",
-                                                 L"Selecione o certificado digital",
-                                                 0, 0, NULL );
+                                    L"Selecione o certificado para uso da NF-e / DF-e",
+                                    L"Selecione o certificado digital",
+                                    0, 0, NULL );
    if( ! pCert )
    {
       CertCloseStore( hStore, 0 );
@@ -4289,14 +4290,14 @@ HB_FUNC( LERCERTIFICADOPFXNATIVE )
 {
    const char * fileName = hb_parc( 1 );
    const char * password = hb_parc( 2 );
-   HANDLE hFile = INVALID_HANDLE_VALUE;
-   DWORD fileSize = 0;
-   DWORD bytesRead = 0;
-   BYTE * fileData = NULL;
+   HANDLE hFile;
+   DWORD fileSize;
+   DWORD bytesRead;
+   BYTE * fileData;
    CRYPT_DATA_BLOB pfxBlob;
    WCHAR wPassword[ 512 ];
-   HCERTSTORE hPfxStore = NULL;
-   PCCERT_CONTEXT pCert = NULL;
+   HCERTSTORE hPfxStore;
+   PCCERT_CONTEXT pCert;
    PCCERT_CONTEXT pIter = NULL;
    PCCERT_CONTEXT pFirst = NULL;
    PCCERT_CONTEXT pWithKey = NULL;
@@ -4437,16 +4438,16 @@ HB_FUNC( ASSINARRPSSPNATIVE )
    const BYTE * textParam   = ( const BYTE * ) hb_parc( 2 );
    DWORD textLen            = ( DWORD ) hb_parclen( 2 );
    char serialBusca[ 128 ];
-   HCERTSTORE hStore = NULL;
+   HCERTSTORE hStore;
    PCCERT_CONTEXT pCert = NULL;
    PCCERT_CONTEXT pFound = NULL;
    HCRYPTPROV hKey = 0;
    DWORD dwKeySpec = 0;
    BOOL mustFreeKey = FALSE;
    HCRYPTHASH hHash = 0;
-   BYTE * sig = NULL;
+   BYTE * sig;
    DWORD sigLen = 0;
-   char * base64 = NULL;
+   char * base64;
    DWORD base64Len = 0;
    DWORD i;
 
@@ -4549,7 +4550,6 @@ HB_FUNC( ASSINARRPSSPNATIVE )
       return;
    }
 
-   /* CryptoAPI retorna assinatura RSA little-endian; .NET RSAPKCS1 retorna big-endian. */
    for( i = 0; i < sigLen / 2; ++i )
    {
       BYTE tmp = sig[ i ];
@@ -4608,7 +4608,7 @@ HB_FUNC( BUSCARCERTIFICADONATIVE )
 {
    const char * nomeBusca = hb_parc( 1 );
    char nomeBuscaUpper[ 512 ];
-   HCERTSTORE hStore = NULL;
+   HCERTSTORE hStore;
    PCCERT_CONTEXT pCert = NULL;
    char subject[ 1024 ];
    char subjectUpper[ 1024 ];
@@ -4704,4 +4704,5 @@ HB_FUNC( BUSCARCERTIFICADONATIVE )
 }
 
 #pragma ENDDUMP
+
 
